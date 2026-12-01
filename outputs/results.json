@@ -1,0 +1,411 @@
+{
+  "pinned_evidence": {
+    "aave": {
+      "finance_committee": "0x22740deBa78d5a0c24C58C740e3715ec29de1bFa",
+      "finance_committee_signers": 3,
+      "finance_committee_threshold": 2,
+      "provenance": "MEASURED (Aave docs, fetched 1 Dec 2026)",
+      "snapshot_controller": "0x9F8F33e0e22F747617654A50305e61AA9811070C"
+    },
+    "arbitrum": {
+      "delegated_supply_high": 360000000,
+      "delegated_supply_low": 320000000,
+      "emergency_uses_2026": "three uses Apr-Oct 2026, including 2 Oct 2026",
+      "provenance": "Delegated supply SECONDARY-MEASURED (daodigest, 2026; needs on-chain re-read). Emergency uses SECONDARY (coindaro, cryptocoinshow); the Constitution-required transparency reports were not located for citation. Transparency-report and curtailment rules MEASURED (Amended Constitution, 1 Dec 2026).",
+      "security_council_curtailable_by": "Constitutional AIP",
+      "transparency_report_required_after_emergency": true
+    },
+    "compound": {
+      "certora_finding_i01": "guardian can add one proposer more than intended (acknowledged/fixed)",
+      "dcomp_votes": 1820545,
+      "dcomp_wrapper_balance": 1820531,
+      "guardian_cancellations_in_24_days": 4,
+      "pause_absorbed_accounts": 6,
+      "pause_absorbed_usd": 192000,
+      "prop_289_against": 633636,
+      "prop_289_comp_moved": 499000,
+      "prop_289_for": 682191,
+      "prop_612_against": 1041003,
+      "prop_612_for": 1887953,
+      "prop_619_against": 1092085,
+      "prop_619_cancelled_utc": "2026-10-31T15:47:00Z",
+      "prop_619_for": 1908209,
+      "proposal_count_at_block_26358191": 623,
+      "proposer_whitelist_added": "Oct 2025 CompoundGovernor upgrade (Certora-audited PR #5)",
+      "provenance": "SECONDARY-MEASURED (Vitrine on-chain reads, block 26,358,191; Certora audit Jan 2026 for whitelist/I-01; forum record + press for proposal 289). Community Multisig / wrapper / delegate addresses are prefixes as recorded in the research foundation; full addresses are not in this pack."
+    }
+  },
+  "price_date": "2026-12-01T17:26:00Z",
+  "price_source": "CoinGecko /simple/price (aave, compound-governance-token, arbitrum)",
+  "prices_usd": {
+    "AAVE": 97.87,
+    "ARB": 0.117882,
+    "COMP": 18.47
+  },
+  "protocols": {
+    "aave": {
+      "commit": "4fa33075256c737488dd1e3f05d8e13f0e183c7d",
+      "contracts": {
+        "executor_lvl1": "0x5300A1a15135EA4dc7aD5a167152C01EFc9b192A",
+        "executor_lvl2": "0x17Dd33Ed0e3dD2a80E37489B8A63063161BE6957",
+        "governance": "0x9AEE0B04504CeF83A65AC3f0e838D0593BCb2BC7",
+        "payloads_controller": "0xdAbad81aF85554E9ae636395611C58F7eC1aAEc5",
+        "voting_machine": "0x617332a777780F546261247F621051d0b98975Eb"
+      },
+      "repo": "aave/aave-governance-v3"
+    },
+    "arbitrum": {
+      "commit": "fed9e48285ac7bbb7d16deba67dccf1c1071324b",
+      "contracts": {
+        "constitution": "0x1D62fFeB72e4c360CcBbacf7c965153b00260417",
+        "core_governor": "0xf07DeD9dC292157749B6Fd268E37DF6EA38395B9",
+        "core_timelock": "0x34d45e99f7D8c45ed05B5cA72D54bbD1fb3F98f0",
+        "l1_executor": "0x3ffFbAdAF827559da092217e474760E2b2c3CeDd",
+        "l1_timelock": "0xE6841D92B0C345144506576eC13ECf5103aC7f49",
+        "l2_upgrade_executor": "0xCF57572261c7c2BCF21ffD220ea7d1a27D40A827",
+        "security_council_safe_l1": "0xF06E95eF589D9c38af242a8AAee8375f14023F85",
+        "treasury_governor": "0x789fC99093B09aD01C34DC7251D0C89ce743e5a4",
+        "treasury_timelock": "0xbFc1FECa8B09A5c5D3EFfE7429eBE24b9c09EF58"
+      },
+      "repo": "ArbitrumFoundation/governance"
+    },
+    "compound": {
+      "commit": "a3214f67b73310d547e00fc578e8355911c9d376",
+      "contracts": {
+        "community_multisig": "0xbbf3f142",
+        "comp_token": "0xc00e94Cb662C3520282E6f5717214004A7f26888",
+        "dcomp_delegate": "0x3b6431fb",
+        "dcomp_wrapper": "0x91d14789",
+        "governor_bravo_historic": "0xc0Da02939E1441F497fd74F78cE7Decb17B66529",
+        "governor_proxy": "0x309a862bbc1a00e45506cb8a802d1ff10004c8c0",
+        "proxy_admin_shared": "0x1ec63b58",
+        "timelock": "0x6d903f6003cca6255D85CcA4D3B5E5146dC33925"
+      },
+      "repo": "compound-finance/compound-protocol"
+    }
+  },
+  "scenarios": [
+    {
+      "attack_class": "censorship",
+      "evidence_status": {
+        "guardian_cancel": "MEASURED (docs, 1 Dec 2026)",
+        "onchain_creation_threshold": "UNTESTABLE from docs (not stated)",
+        "thresholds": "MEASURED (docs, 1 Dec 2026)"
+      },
+      "impact": {
+        "attacker_gain": "A censor holding 5-of-9 guardian keys can kill any proposal at any point before execution, with no token cost and no time bound stated in the docs.",
+        "cost_to_censor_usd": 0.0,
+        "what_breaks": "The off-chain Snapshot gate is controlled by a 2-of-3 Finance Committee SAFE with an Aave Labs contingency controller: the author list and threshold can change without an on-chain vote."
+      },
+      "preconditions": {
+        "author_cost_usd": 7829600.0,
+        "censor": "Governance Emergency Guardian (5-of-9) can cancel any proposal; Snapshot space administered by Finance Committee SAFE, controller held by Aave Labs (contingency)",
+        "min_censor_window_days_l1": 5,
+        "min_censor_window_days_l2": 18,
+        "onchain_creation_threshold_tokens": null,
+        "snapshot_threshold_cost_usd": 31318400.0,
+        "tokens_to_author_snapshot": 80000,
+        "tokens_to_reach_snapshot_threshold": 320000
+      },
+      "protocol": "aave",
+      "title": "Aave: Snapshot author gate + Governance Emergency Guardian cancel"
+    },
+    {
+      "attack_class": "censorship",
+      "evidence_status": {
+        "guardian_cancellations": "SECONDARY-MEASURED (Vitrine vote logs + cancellation notice)",
+        "thresholds": "SECONDARY-MEASURED (Vitrine on-chain reads, block 26,358,191; Compound docs URL now 404)"
+      },
+      "impact": {
+        "attacker_gain": "A censor holding 5-of-9 guardian keys can kill any proposal that passed the vote, including one that would remove the guardian itself (proposal 619: 1,908,209 For vs 1,092,085 Against, cancelled 31 Oct 2026 15:47 UTC, before its 2 Nov Timelock ETA).",
+        "cost_to_censor_usd": 0.0,
+        "what_breaks": "On-chain majority rule is not final: the guardian is the binding constraint, not the vote. Four cancellations in 24 days show the veto is exercised, not theoretical."
+      },
+      "preconditions": {
+        "autonomous_proposal_lock_cost_usd": 1847.0,
+        "autonomous_proposal_lock_tokens": 100,
+        "censor": "Proposal Guardian (Community Multisig, 5-of-9) can cancel any proposal before execution; demonstrated 4 cancellations in 24 days (proposals 612, 613, 618, 619, Sep-Oct 2026)",
+        "grace_days_after_timelock": 14,
+        "min_censor_window_days": 7,
+        "propose_cost_usd": 461750.0,
+        "tokens_to_propose": 25000
+      },
+      "protocol": "compound",
+      "title": "Compound: 25,000 COMP threshold + guardian cancel (demonstrated 4x, Oct 2026)"
+    },
+    {
+      "attack_class": "censorship",
+      "evidence_status": {
+        "no_guardian_cancel": "SECONDARY (source-code audit, Apr 2026; needs re-verification)",
+        "thresholds": "MEASURED (Amended Constitution, 1 Dec 2026)"
+      },
+      "impact": {
+        "attacker_gain": "On the secondary-audit reading, no single censor can kill a proposal pre-vote: the cheapest gate is the 500,000 ARB temperature-check threshold ($58,941.00 at the pinned price). The defence is the 42-day constitutional path itself, which gives the DAO time to react.",
+        "cost_to_censor_usd": 0.0,
+        "what_breaks": "Nothing is censored by design -- but the same long path means a malicious proposal also takes >=42 days to stop once submitted; only the Security Council (9-of-12) can act faster, and only by emergency upgrade, not by cancelling the vote."
+      },
+      "preconditions": {
+        "censor": "No guardian cancel on the Core Governor path, per the secondary source-code audit (CANCELLER_ROLE revoked; de-facto cancel via Security Council executeCall is also SECONDARY and needs re-verification against the pinned repo). Proposer must maintain 1,000,000 delegated ARB.",
+        "min_censor_window_days_constitutional": 42,
+        "min_censor_window_days_non_constitutional": 27,
+        "pre_vote_delay_days": 3,
+        "submit_cost_usd": 117882.0,
+        "temperature_check_cost_usd": 58941.0,
+        "temperature_check_days": 7,
+        "tokens_to_submit_onchain": 1000000,
+        "tokens_to_temperature_check": 500000,
+        "voting_days": 14
+      },
+      "protocol": "arbitrum",
+      "title": "Arbitrum: 500k ARB temperature check + 1M ARB on-chain threshold, no guardian cancel (secondary, unverified)"
+    },
+    {
+      "attack_class": "quorum",
+      "evidence_status": {
+        "apathy_baseline": "SECONDARY-MEASURED (hudaa.dev, 950 Snapshot votes)",
+        "quorum_and_differential": "MEASURED (docs, 1 Dec 2026)"
+      },
+      "impact": {
+        "attacker_gain": "320,000 AAVE ($31,318,400.00 at the pinned price) of participation plus an 80,000-vote winning margin passes a Level 1 proposal. With a median Nakamoto coefficient of 2, capturing or bribing the top ~2-5 delegates is cheaper than buying the tokens outright.",
+        "cheapest_path": "Delegate/bribe the decisive wallets rather than buy 320,000 AAVE.",
+        "what_breaks": "Quorum is a participation bar, not a security bar: the winner must itself hold >=320,000 votes, but a 2-wallet decisive set means the vote is effectively decided by a handful of delegates."
+      },
+      "preconditions": {
+        "differential_cost_usd": 7829600.0,
+        "median_nakamoto_coefficient": 2,
+        "median_wallets_per_snapshot_vote": 126,
+        "quorum_cost_usd": 31318400.0,
+        "quorum_pct_of_supply": 2.0,
+        "vote_differential": 80000,
+        "votes_to_reach_quorum": 320000
+      },
+      "protocol": "aave",
+      "title": "Aave: 320,000 AAVE quorum + 80,000 differential; median Nakamoto coefficient 2"
+    },
+    {
+      "attack_class": "quorum",
+      "evidence_status": {
+        "dcomp_bloc": "SECONDARY-MEASURED (Vitrine vote logs, Oct-Nov 2026)",
+        "late_quorum_extension": "UNTESTABLE (not verified on the current OZ-based governor)",
+        "proposal_289": "SECONDARY-MEASURED (forum record + press coverage)",
+        "proposal_count": "SECONDARY-MEASURED (Vitrine, block 26,358,191)",
+        "quorum": "SECONDARY-MEASURED (Vitrine on-chain reads, block 26,358,191; Compound docs URL now 404)"
+      },
+      "impact": {
+        "attacker_gain": "The dCOMP delegate controls 1,820,545 votes ($33,625,466.15 spot-price equivalent), which clears quorum 4.55 times over and outvoted the entire opposition on proposals 612, 613 and 619 (>1,000,000 votes against each). Quorum is not a binding constraint on that actor at all. (The dCOMP wrapper holds 1,820,531 COMP; 1,820,545 votes were cast by the delegate -- the $33.6M figure is a spot-price equivalent for votes, not verified assets held by the delegate.)",
+        "cheapest_path": "Buy/borrow 400,000 COMP ($7,388,000.00) -- the cheapest quorum of the three protocols by ~4x -- or delegate through the existing 18.2% bloc.",
+        "what_breaks": "A fixed 400,000-vote quorum with no differential in the pinned parameter set means a proposal can pass 400,001 vs 399,999. Whether the current governor has a late-quorum extension is UNTESTABLE in this pack (not verified on the current OZ-based governor). Proposal 289 (Jul 2024) already passed 682,191 vs 633,636 (51.9%) and moved 499,000 COMP to a vault the DAO could not recall."
+      },
+      "preconditions": {
+        "largest_single_delegate_cost_usd": 33625466.15,
+        "largest_single_delegate_multiple_of_quorum": 4.55,
+        "largest_single_delegate_votes": 1820545,
+        "late_quorum_extension": null,
+        "prop_289_against": 633636,
+        "prop_289_comp_moved": 499000,
+        "prop_289_for": 682191,
+        "prop_612_against": 1041003,
+        "prop_612_for": 1887953,
+        "prop_619_against": 1092085,
+        "prop_619_for": 1908209,
+        "proposal_count_at_block_26358191": 623,
+        "quorum_cost_usd": 7388000.0,
+        "quorum_pct_of_supply": 4.0,
+        "vote_differential": null,
+        "votes_to_reach_quorum": 400000
+      },
+      "protocol": "compound",
+      "title": "Compound: 400,000 COMP quorum; one delegate controls 4.55x quorum in voting power (Oct 2026)"
+    },
+    {
+      "attack_class": "quorum",
+      "evidence_status": {
+        "delegated_supply": "SECONDARY-MEASURED (daodigest, 2026; needs on-chain re-read)",
+        "quorum_formula": "MEASURED (Amended Constitution, 1 Dec 2026)",
+        "turnout_series": "UNTESTABLE in this pack (no reliable series found)"
+      },
+      "impact": {
+        "attacker_gain": "Core quorum needs only ~160-180M ARB ($18,861,120.00-$21,218,760.00) of For/Abstain votes -- about 1.6-1.8% of total supply, because only ~3.2-3.6% of supply is delegated at all. Abstentions count toward quorum, so an attacker can inflate apparent participation without helping the proposal pass.",
+        "cheapest_path": "Acquire/delegate the 150,000,000 ARB floor ($17,682,300.00) while delegated supply stays below 300M.",
+        "what_breaks": "Quorum SCALES with delegated supply: delegating more tokens to yourself raises the bar. The floor binds below 300M delegated; the cap binds above 900M. The 2-day late-quorum extension removes the clear-the-bar-while-nobody-is-watching trick."
+      },
+      "preconditions": {
+        "abstain_counts_toward_quorum": true,
+        "core_quorum_at_320m_delegated": 160000000,
+        "core_quorum_at_360m_delegated": 180000000,
+        "core_quorum_cap_case_delegated_1000m": 450000000,
+        "core_quorum_cost_usd_at_320m": 18861120.0,
+        "core_quorum_cost_usd_at_360m": 21218760.0,
+        "core_quorum_floor_case_delegated_200m": 150000000,
+        "delegated_supply_assumed_high": 360000000,
+        "delegated_supply_assumed_low": 320000000,
+        "late_quorum_extension_days": 2,
+        "treasury_quorum_at_340m_delegated": 136000000
+      },
+      "protocol": "arbitrum",
+      "title": "Arbitrum: dynamic quorum (50% of delegated, clamped [150M, 450M]); only ~3.2-3.6% of supply delegated"
+    },
+    {
+      "attack_class": "emergency",
+      "evidence_status": {
+        "guardians_and_stewards": "MEASURED (docs, 1 Dec 2026)",
+        "signer_independence": "UNTESTABLE (nested SAFEs; identities withheld per docs)"
+      },
+      "impact": {
+        "attacker_gain": "4 colluding Protocol Guardian signers can pause markets (trading halt, forced liquidations via stale prices); 5 Governance Guardian signers can cancel ANY proposal, including one removing the guardian; 2-of-3 GHO Risk Council signers can raise GHO borrow/supply caps +100% per day and move rates +/-500 bps per day, compounding daily.",
+        "detection_window": "1-day (L1) / 7-day (L2) timelock after a malicious proposal passes; guardian cancellation is the response.",
+        "what_breaks": "Steward bounds are per-update, not cumulative: at one completed update per day (1-day timelock), +100%/day compounds to 128x in 7 days (2^7). The Freezing Steward can freeze but never unfreeze, so a malicious freeze needs a full governance vote to undo. Signer identities behind nested SAFEs are not publicly verifiable (docs say so)."
+      },
+      "preconditions": {
+        "freezing_steward_can_unfreeze": false,
+        "gho_borrow_supply_cap_per_update_pct": 100,
+        "gho_cap_7day_cadence": "one completed update per day (1-day timelock); 7 days -> 2^7 = 128x",
+        "gho_cap_7day_compound_multiple": 128.0,
+        "gho_cap_updates_per_day_max": 1,
+        "gho_rate_change_per_update_bps": 500,
+        "gho_risk_council_signers": 3,
+        "gho_risk_council_threshold": 2,
+        "gho_steward_timelock_days": 1,
+        "governance_guardian_signers_needed": 5,
+        "governance_guardian_signers_total": 9,
+        "protocol_guardian_signers_needed": 4,
+        "protocol_guardian_signers_total": 7,
+        "risk_steward_delay_hours": 72,
+        "risk_steward_ltv_change_per_update_pct": 0.5,
+        "token_cost_to_abuse_usd": 0.0
+      },
+      "protocol": "aave",
+      "title": "Aave: 4-of-7 pause guardian, 5-of-9 cancel guardian, bounded stewards"
+    },
+    {
+      "attack_class": "emergency",
+      "evidence_status": {
+        "guardian_threshold_and_expiry": "SECONDARY-MEASURED (Vitrine, block 26,358,191)",
+        "pause_impact": "SECONDARY-MEASURED (Vitrine + Gauntlet forum post)"
+      },
+      "impact": {
+        "attacker_gain": "5 colluding signers can cancel any passed proposal and pause supply/borrow on all six Ethereum Comets. Demonstrated 29 Oct 2026: supply paused 15-16.5 hours; repayments count as supply on Comet, so borrowers could not repay while liquidations stayed open -- 6 accounts absorbed (~$192,000 of debt).",
+        "detection_window": "2-day timelock + 14-day grace; guardian cancellation is the response (used 4x in Oct 2026).",
+        "what_breaks": "The pause that protects suppliers has a quantified cost to borrowers. The guardian cannot move funds or execute proposals -- only cancel and pause -- but cancellation is unbounded in duration (expiry 28 Feb 2030) and the guardian can cancel a proposal that would remove it."
+      },
+      "preconditions": {
+        "community_multisig_prefix": "0xbbf3f142",
+        "guardian_expiry_date": "2030-02-28",
+        "guardian_expiry_unix": 1898467200,
+        "guardian_signers_needed": 5,
+        "guardian_signers_total": 9,
+        "pause_absorbed_accounts": 6,
+        "pause_absorbed_usd": 192000,
+        "pause_date": "2026-10-29",
+        "pause_hours_max": 16.5,
+        "pause_hours_min": 15,
+        "token_cost_to_abuse_usd": 0.0
+      },
+      "protocol": "compound",
+      "title": "Compound: 5-of-9 Community Multisig cancels proposals and pauses markets (demonstrated)"
+    },
+    {
+      "attack_class": "emergency",
+      "evidence_status": {
+        "council_thresholds": "MEASURED (Amended Constitution, 1 Dec 2026)",
+        "emergency_uses_2026": "SECONDARY (three uses Apr-Oct 2026; transparency reports not cited)",
+        "treasury_rewrite_and_l1_canceller": "SECONDARY (source-code audit, Apr 2026; needs re-verification)"
+      },
+      "impact": {
+        "attacker_gain": "9 colluding Council members can execute ANY software upgrade with no delay and no vote, remove a dissenting Council member with 9 signatures and no vote, and (per secondary source-code audit, unverified) rewrite the treasury contract via the UpgradeExecutor despite having no direct treasury-timelock power.",
+        "detection_window": "Zero window for emergency actions; 8d L2 + L1 finality + 3d L1 timelock for DAO proposals.",
+        "what_breaks": "Emergency power is indefinite until the DAO removes it by Constitutional AIP (>=42 days). The only required check is a transparency report AFTER the fact. The L1 Security Council retains CANCELLER_ROLE on the L1 Timelock with no DAO veto at that stage (secondary, needs re-verification)."
+      },
+      "preconditions": {
+        "emergency_delay_days": 0,
+        "emergency_signers_needed": 9,
+        "members_can_remove_member_without_vote": 9,
+        "non_emergency_delay_days": 18,
+        "non_emergency_signers_needed": 9,
+        "security_council_curtailable_by": "Constitutional AIP",
+        "security_council_members": 12,
+        "token_cost_to_abuse_usd": 0.0,
+        "transparency_report_required_after_emergency": true
+      },
+      "protocol": "arbitrum",
+      "title": "Arbitrum: 9-of-12 Security Council can execute any upgrade with zero delay"
+    },
+    {
+      "attack_class": "amendment",
+      "evidence_status": {
+        "current_l2_quorum": "UNTESTABLE from docs (not stated)",
+        "l2_path": "MEASURED (docs, 1 Dec 2026)",
+        "l2_quorum_2022": "HISTORICAL (forum, proposal 106, 2022)"
+      },
+      "impact": {
+        "attacker_gain": "An attacker clearing the Level 2 bar can change the governance contracts, executors, timelocks, and token contracts themselves. On the 2022 precedent (3,200,000 AAVE quorum, $313,184,000.00 at the pinned price) the bar is ~10x the Level 1 quorum -- but the CURRENT bar is not published, so the real cost is unknown.",
+        "cheapest_path": "No cheap path: L1 proposals cannot change L2 rules; the attacker must clear the (unpublished) L2 bar.",
+        "what_breaks": "The amendment bar itself is not publicly verifiable: docs state only 'higher quorum and vote differential'. The Snapshot controller (Aave Labs, contingency) can change off-chain gates without an on-chain vote."
+      },
+      "preconditions": {
+        "current_l2_quorum_tokens": null,
+        "l2_quorum_2022_precedent_cost_usd": 313184000.0,
+        "l2_quorum_2022_precedent_tokens": 3200000,
+        "min_days": 18,
+        "path": "Level 2 proposal (Long Executor)",
+        "snapshot_controller": "0x9F8F33e0e22F747617654A50305e61AA9811070C",
+        "timelock_days": 7,
+        "voting_days": 10
+      },
+      "protocol": "aave",
+      "title": "Aave: rule changes need Level 2 (10-day vote, 7-day timelock); current L2 quorum UNVERIFIED"
+    },
+    {
+      "attack_class": "amendment",
+      "evidence_status": {
+        "guardian_cancel_of_619": "SECONDARY-MEASURED (Vitrine vote logs + cancellation notice)",
+        "thresholds": "SECONDARY-MEASURED (Vitrine on-chain reads, block 26,358,191; Compound docs URL now 404)",
+        "whitelist_and_expiry": "SECONDARY-MEASURED (Certora audit, Oct 2025)"
+      },
+      "impact": {
+        "attacker_gain": "400,000 COMP for-votes ($7,388,000.00) passes ANY rule change, including removing the guardian -- the cheapest rule-change attack of the three protocols. BUT the guardian can cancel that very proposal, as demonstrated by proposal 619 (which would have ended the cancel power and was cancelled 31 Oct 2026). The attack must therefore ALSO capture or neutralise 5-of-9 multisig signers.",
+        "cheapest_path": "400,000 COMP + 5-of-9 guardian capture, or wait for guardian expiry mechanics to change the proposer set.",
+        "what_breaks": "Self-amendment is guarded by the very power it would remove: a circular veto. After guardian expiry (28 Feb 2030) only proposals to resubmit a guardian are allowed (per the Certora-audited Oct 2025 upgrade)."
+      },
+      "preconditions": {
+        "certora_finding_i01": "guardian can add one proposer more than intended (acknowledged/fixed)",
+        "guardian_can_cancel_rule_change": true,
+        "guardian_cancellations_in_24_days": 4,
+        "guardian_expiry_unix": 1898467200,
+        "min_days": 7,
+        "path": "Normal proposal (same as any other)",
+        "prop_619_cancelled_utc": "2026-10-31T15:47:00Z",
+        "proposer_whitelist_added": "Oct 2025 CompoundGovernor upgrade (Certora-audited PR #5)",
+        "rule_change_cost_usd": 7388000.0,
+        "tokens_to_propose": 25000,
+        "votes_to_pass": 400000
+      },
+      "protocol": "compound",
+      "title": "Compound: rule changes cost the same low bar as any proposal -- but the guardian can cancel them"
+    },
+    {
+      "attack_class": "amendment",
+      "evidence_status": {
+        "constitutional_path": "MEASURED (Amended Constitution, 1 Dec 2026)",
+        "l1_recovery_system": "UNTESTABLE (proposed, not enacted; forum thread unverified)",
+        "sc_self_removal": "MEASURED (Amended Constitution, 1 Dec 2026)"
+      },
+      "impact": {
+        "attacker_gain": "150,000,000 ARB floor ($17,682,300.00) plus surviving a >=42-day public path changes the Constitution, the AIP process itself, or the Security Council's powers -- or eliminates the Council entirely. The alternative is capturing 9-of-12 Council signers for immediate effect with zero token cost.",
+        "cheapest_path": "150M ARB floor + 42 days, OR 9-of-12 Council capture.",
+        "what_breaks": "The Council can remove its own members (9 signatures, no vote) -- a self-perpetuation vector. The L1 Voting Recovery System (proposed Oct 2026, not enacted) would add a last-resort L1 path if L2 governance and the Council fail simultaneously; its status is UNVERIFIED."
+      },
+      "preconditions": {
+        "min_days": 42,
+        "path": "Constitutional AIP (Phases 0-7)",
+        "rule_change_floor_cost_usd": 17682300.0,
+        "sc_self_removal_signatures": 9,
+        "security_council_can_be_curtailed_by": "Constitutional AIP",
+        "tokens_to_propose": 1000000,
+        "votes_to_pass_floor": 150000000
+      },
+      "protocol": "arbitrum",
+      "title": "Arbitrum: rule changes need a Constitutional AIP (>=42 days, 150M ARB floor)"
+    }
+  ]
+}

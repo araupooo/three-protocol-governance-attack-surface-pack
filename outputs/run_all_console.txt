@@ -1,0 +1,167 @@
+=== three-protocol governance attack-surface pack ===
+pack: . (relative path; absolute paths are never printed)
+python: Python 3.12.3
+
+--- 1. run the simulations (unedited log -> outputs/simulation.log) ---
+runner exit code: 0
+=== governance attack-surface simulations ===
+protocols: aave, compound, arbitrum
+attack classes: censorship, quorum, emergency, amendment
+spot prices pinned: CoinGecko /simple/price (aave, compound-governance-token, arbitrum) at 2026-12-01T17:26:00Z
+  AAVE $97.87  COMP $18.47  ARB $0.117882
+cost model: spot-price multiplication only; NO slippage, borrow cost,
+  market impact, gas, or bribes. Figures are LOWER BOUNDS on acquisition cost.
+
+--- censorship_aave ---
+  PASS aave/censorship: 80,000 AAVE author cost == 80,000 x $97.87
+  PASS aave/censorship: author cost == $7,829,600.00
+  PASS aave/censorship: 320,000 AAVE threshold cost == 320,000 x $97.87
+  PASS aave/censorship: L1 window 1+3+1 == 5 days
+  PASS aave/censorship: L2 window 1+10+7 == 18 days
+  PASS aave/censorship: on-chain threshold honestly None (UNVERIFIED)
+
+--- censorship_compound ---
+  PASS compound/censorship: 25,000 COMP cost == 25,000 x $18.47
+  PASS compound/censorship: propose cost == $461,750.00
+  PASS compound/censorship: autonomous lock cost == $1,847.00
+  PASS compound/censorship: window 2+3+2 == 7 days
+
+--- censorship_arbitrum ---
+  PASS arbitrum/censorship: temp-check cost == $58,941.00
+  PASS arbitrum/censorship: submit cost == $117,882.00
+  PASS arbitrum/censorship: temperature check is 7 days
+  PASS arbitrum/censorship: pre-vote delay is 3 days
+  PASS arbitrum/censorship: voting period is >=14 days
+  PASS arbitrum/censorship: constitutional 7+7+3+14+8+3 == 42 days (excl. L1 challenge period)
+  PASS arbitrum/censorship: non-constitutional 7+3+14+3 == 27 days
+
+--- quorum_aave ---
+  PASS aave/quorum: quorum cost == $31,318,400.00
+  PASS aave/quorum: differential cost == $7,829,600.00
+  PASS aave/quorum: 320,000/16,000,000 == 2.0%
+
+--- quorum_compound ---
+  PASS compound/quorum: quorum cost == $7,388,000.00
+  PASS compound/quorum: 400,000/10,000,000 == 4.0%
+  PASS compound/quorum: dCOMP multiple == 1,820,545/400,000 == 4.5513625
+  PASS compound/quorum: dCOMP multiple rounds to 4.55x
+  PASS compound/quorum: dCOMP value == $33,625,466.15
+  PASS compound/quorum: ProposalCount == 623 at block 26,358,191 (Vitrine)
+  PASS compound/quorum: late-quorum extension honestly None (UNTESTABLE on current governor)
+  PASS compound/quorum: proposal 289 passed 682,191 vs 633,636 (51.9%), moving 499,000 COMP
+  PASS compound/quorum: 612 passed despite >1M against (1,887,953 vs 1,041,003)
+  PASS compound/quorum: 619 passed despite >1M against (1,908,209 vs 1,092,085)
+
+--- quorum_arbitrum ---
+  PASS arbitrum/quorum: 50% of 320M delegated == 160M (inside clamp)
+  PASS arbitrum/quorum: 50% of 360M delegated == 180M (inside clamp)
+  PASS arbitrum/quorum: 50% of 200M == 100M -> floor 150M binds
+  PASS arbitrum/quorum: 50% of 1000M == 500M -> cap 450M binds
+  PASS arbitrum/quorum: 40% of 340M delegated == 136M (inside clamp)
+  PASS arbitrum/quorum: floor cost == $17,682,300.00
+  PASS arbitrum/quorum: delegated supply estimate 320-360M ARB (daodigest, secondary)
+
+--- emergency_aave ---
+  PASS aave/emergency: protocol guardian is 4-of-7
+  PASS aave/emergency: governance guardian is 5-of-9
+  PASS aave/emergency: 7 protocol-guardian signer addresses published
+  PASS aave/emergency: 9 governance-guardian signer addresses published
+  PASS aave/emergency: GHO cap bound is +100% per update
+  PASS aave/emergency: +100%/day caps compound to 128x in 7 days (2^7, one update/day)
+
+--- emergency_compound ---
+  PASS compound/emergency: guardian expiry == 1,898,467,200 (28 Feb 2030)
+  PASS compound/emergency: 6 accounts absorbed in the 29 Oct 2026 pause
+  PASS compound/emergency: ~$192,000 absorbed (148.9k + 43.0k + 0.2k)
+
+--- emergency_arbitrum ---
+  PASS arbitrum/emergency: Security Council has 12 members
+  PASS arbitrum/emergency: emergency actions need 9-of-12
+  PASS arbitrum/emergency: non-emergency actions delayed >=18 days
+  PASS arbitrum/emergency: transparency report required after emergency actions (Constitution)
+  PASS arbitrum/emergency: DAO can curtail/eliminate the Council by Constitutional AIP
+
+--- amendment_aave ---
+  PASS aave/amendment: L2 path 1+10+7 == 18 days minimum
+  PASS aave/amendment: current L2 quorum honestly None (UNVERIFIED)
+  PASS aave/amendment: 2022 precedent cost == $313,184,000.00
+
+--- amendment_compound ---
+  PASS compound/amendment: rule-change cost == $7,388,000.00
+  PASS compound/amendment: path 2+3+2 == 7 days
+  PASS compound/amendment: 619 won the vote (1,908,209 vs 1,092,085) yet was cancelled
+  PASS compound/amendment: Certora finding I-01 recorded (guardian can add one proposer more than intended)
+  PASS compound/amendment: 4 guardian cancellations in 24 days (612, 613, 618, 619)
+
+--- amendment_arbitrum ---
+  PASS arbitrum/amendment: floor cost == $17,682,300.00
+  PASS arbitrum/amendment: constitutional path >= 42 days
+
+  PASS coverage: all 4 attack classes x all 3 protocols present (12 scenarios)
+  PASS coverage: exactly 12 scenario results
+=== writing outputs ===
+wrote results.json
+wrote cost_table.txt
+
+RESULT: all 12 scenarios ran; all invariant checks PASSED
+
+--- 2. regenerate both manifests ---
+wrote SHA256SUMS (18 files)
+dfbb56db78c66230475607f248d8eec6c99be2c5f59c7bb1717e4c7827ff5f07  ./.github/workflows/reproduce.yml
+6b54af7f229e68053c1d78cba9cef7a4016bb32f080bb8ff937ba8186592ded5  ./CITATIONS.md
+fd5a599c6e5fe97db39c046e9bf7d03a9738aee844af5e4428d97e37fb1e0faf  ./LICENSE
+f04ad32fa40312fe31558e106f5b3d7a3c30d6e110f54cf2708a859d13bf92aa  ./README.md
+b7fd32313ae7fbfd18591c995483b26940e1942f6c8a409960913addcf08fd93  ./docs/index.html
+ed740785507ee57a06621f54faf6512e48bc2318df6b5b7f9abfbd2fdd533b41  ./model/parameters.py
+6e6a9e6608606f1e54d73a644bfe12840b40fb7175b5ceee927c88f4c5641734  ./model/run.py
+c6ba86b77784c0d1f39845936a8de5562d4fc7f249c4dae9b46414ef6b8ae0ca  ./model/simulations.py
+d865d6c075770fbf398d2842e98bbf72ea1507ad9433da47ec23c476fd3e7045  ./outputs/cost_table.txt
+f423df7d8ee2ee5bbe339cb7898f63e5961efca2ed93d3a61c2b95a81234903f  ./outputs/results.json
+7a2f19d766cd1685e72b59e3b4636374f677b1affaa08766956e3fb2d2c0825b  ./outputs/simulation.log
+478850ca68f6b53479eefecedbd1909c13a4a4e914ba5bd36fe17fef323cd0d7  ./reports/claim-index.md
+cc90e9cd82efa35a1d799e83662bb2d4d5a7ac05e622c54599be9bb3ee3a36ba  ./reports/findings.md
+4a906d9cac94154005c972ae302d9166dc98716fa1b5220d7f0cfdc95495d44f  ./scripts/clean_reproduce.sh
+d9b8001f24e5b021c5a5f2718b32501811779818b4773b3d67fe65b7e8bc5be2  ./scripts/make_manifests.sh
+d76b1feb297caa76ff0018e0aa29241ba34342ef4c81841ac311e33b848b5305  ./scripts/mutation_tests.py
+b8cbe4ca53f1e37d8ba4a7eefa5abff1449659f5aeae4ec357703d4087797f55  ./scripts/run_all.sh
+5eb593bb3fd19ac29a621cf5fa8756cb41bdba51d5e88594122a907b1762a05f  ./scripts/verify_digests.sh
+wrote outputs/SHA256SUMS (3 files)
+7a2f19d766cd1685e72b59e3b4636374f677b1affaa08766956e3fb2d2c0825b  simulation.log
+d865d6c075770fbf398d2842e98bbf72ea1507ad9433da47ec23c476fd3e7045  cost_table.txt
+f423df7d8ee2ee5bbe339cb7898f63e5961efca2ed93d3a61c2b95a81234903f  results.json
+
+--- 3. verify digests (root manifest + per-outputs manifest) ---
+--- root manifest ---
+./.github/workflows/reproduce.yml: OK
+./CITATIONS.md: OK
+./LICENSE: OK
+./README.md: OK
+./docs/index.html: OK
+./model/parameters.py: OK
+./model/run.py: OK
+./model/simulations.py: OK
+./outputs/cost_table.txt: OK
+./outputs/results.json: OK
+./outputs/simulation.log: OK
+./reports/claim-index.md: OK
+./reports/findings.md: OK
+./scripts/clean_reproduce.sh: OK
+./scripts/make_manifests.sh: OK
+./scripts/mutation_tests.py: OK
+./scripts/run_all.sh: OK
+./scripts/verify_digests.sh: OK
+--- per-outputs manifest ---
+simulation.log: OK
+cost_table.txt: OK
+results.json: OK
+
+--- 4. mutation tests (broken implementations must FAIL) ---
+=== mutation tests: broken implementations must FAIL ===
+  quorum_wrong: exit=1 marker=yes -> DETECTED
+  dcomp_multiple_wrong: exit=1 marker=yes -> DETECTED
+  arb_clamp_broken: exit=1 marker=yes -> DETECTED
+  timeline_wrong: exit=1 marker=yes -> DETECTED
+  steward_compounding_wrong: exit=1 marker=yes -> DETECTED
+RESULT: all 5 mutations detected (pipeline exit 1 each)
+
+=== run_all.sh: ALL STEPS PASSED ===

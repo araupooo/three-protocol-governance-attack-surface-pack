@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three-Protocol Governance Attack Surface — Findings</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 960px; margin: 0 auto; padding: 24px; line-height: 1.55; color: #1a1a1a; }
+  h1 { font-size: 1.7em; margin-bottom: 0.2em; }
+  h2 { border-bottom: 2px solid #ddd; padding-bottom: 4px; margin-top: 1.6em; }
+  h3 { margin-bottom: 0.3em; }
+  .sub { color: #555; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #f2f2f2; }
+  .sev { display: inline-block; padding: 1px 8px; border-radius: 10px; color: #fff; font-size: 0.85em; font-weight: 600; }
+  .high { background: #b91c1c; } .med { background: #b45309; } .low { background: #166534; } .info { background: #475569; }
+  code { background: #f2f2f2; padding: 1px 4px; border-radius: 3px; font-size: 0.92em; }
+  .note { background: #fff8e1; border-left: 4px solid #f59e0b; padding: 10px 14px; margin: 14px 0; }
+  .finding { margin-bottom: 1.2em; }
+  .finding p { margin: 0.3em 0; }
+  footer { color: #555; font-size: 0.9em; margin-top: 2em; border-top: 1px solid #ddd; padding-top: 10px; }
+</style>
+</head>
+<body>
+<h1>Three-Protocol Governance Attack Surface</h1>
+<p class="sub">Aave (Governance V3) · Compound (CompoundGovernor + Timelock) · Arbitrum (dual governors + Security Council)<br>
+Attack classes: proposal censorship · quorum manipulation · emergency-power abuse · amendment activation<br>
+Spot prices pinned 1 Dec 2026 17:26 UTC (CoinGecko): AAVE $97.87 · COMP $18.47 · ARB $0.117882</p>
+
+<div class="note"><strong>Cost model.</strong> All token costs are spot-price multiplications
+(tokens × pinned price). They exclude slippage, borrow cost, market impact, gas, and bribes, and are
+<strong>lower bounds</strong> on acquisition cost, not quotes. The model measures <em>capability</em>,
+not intent: whether a vote was an attack is a matter of forum evidence, not something the model proves.</div>
+
+<h2>Protocols and pinned revisions</h2>
+<table>
+<tr><th>Protocol</th><th>System</th><th>Source repo (pinned commit)</th><th>Governor / key contract</th></tr>
+<tr><td><strong>Aave</strong></td><td>Governance V3</td><td><code>aave/aave-governance-v3</code> @ <code>4fa33075</code> (2025-09-17)</td><td>Governance <code>0x9AEE0B04504CeF83A65AC3f0e838D0593BCb2BC7</code></td></tr>
+<tr><td><strong>Compound</strong></td><td>CompoundGovernor + Timelock</td><td><code>compound-finance/compound-protocol</code> @ <code>a3214f67</code> (2022-06-07, historic)</td><td>Governor proxy <code>0x309a862bbc1a00e45506cb8a802d1ff10004c8c0</code> (read live 1 Dec 2026); Timelock <code>0x6d903f6003cca6255D85CcA4D3B5E5146dC33925</code></td></tr>
+<tr><td><strong>Arbitrum</strong></td><td>Dual governors + Security Council</td><td><code>ArbitrumFoundation/governance</code> @ <code>fed9e482</code> (2026-11-30)</td><td>Core Governor <code>0xf07DeD9dC292157749B6Fd268E37DF6EA38395B9</code>; Core Timelock <code>0x34d45e99f7D8c45ed05B5cA72D54bbD1fb3F98f0</code></td></tr>
+</table>
+
+<h2>Headline costs</h2>
+<table>
+<tr><th>What it takes</th><th>Aave</th><th>Compound</th><th>Arbitrum</th></tr>
+<tr><td>Be heard (propose / author)</td><td>80,000 AAVE — $7,829,600.00 (Snapshot author gate)</td><td>25,000 COMP — $461,750.00 (or lock 100 COMP, $1,847.00)</td><td>500,000 ARB — $58,941.00 (temperature check); 1,000,000 ARB — $117,882.00 (on-chain)</td></tr>
+<tr><td>Reach quorum</td><td>320,000 AAVE — $31,318,400.00 (+ 80,000 differential)</td><td>400,000 COMP — $7,388,000.00</td><td>160M–180M ARB — $18,861,120.00–$21,218,760.00 at estimated 320–360M delegated (floor 150M ARB, $17,682,300.00, binds only below 300M delegated)</td></tr>
+<tr><td>Change the rules</td><td>Level 2 bar UNVERIFIED; 2022 precedent 3.2M AAVE — $313,184,000.00</td><td>400,000 COMP — $7,388,000.00, but the guardian can cancel it</td><td>150M ARB floor — $17,682,300.00 + ≥42 days (theoretical floor; at estimated delegated supply, 160–180M ARB), or 9-of-12 Council capture for $0.00</td></tr>
+<tr><td>Abuse emergency powers</td><td>$0.00 (4-of-7 pause / 5-of-9 cancel)</td><td>$0.00 (5-of-9 cancel + pause)</td><td>$0.00 (9-of-12, any upgrade, no delay)</td></tr>
+<tr><td>Minimum path time</td><td>5 days (L1) / 18 days (L2)</td><td>7 days</td><td>≥42 days (constitutional) / 0 days (SC emergency)</td></tr>
+</table>
+
+<h2>Findings by severity</h2>
+
+<h3><span class="sev high">HIGH</span> F1 — Compound: one delegate controls 4.55× quorum in voting power</h3>
+<div class="finding"><p>The dCOMP delegate controls 1,820,545 COMP in voting power (18.2% of supply, $33,625,466.15 spot-price equivalent) against a 400,000 COMP quorum. It outvoted the entire opposition on proposals 612, 613 and 619, each with &gt;1,000,000 votes against. Quorum is not a binding constraint on that actor at all. (The dCOMP wrapper holds 1,820,531 COMP; 1,820,545 votes were cast — the $33.6M figure is a spot-price equivalent for votes, not verified assets held.)</p>
+<p><strong>Remediation:</strong> raise quorum, add a vote differential, or cap the share of quorum any single delegate can satisfy — paired with guardian reform (see F2).</p></div>
+
+<h3><span class="sev high">HIGH</span> F2 — Compound: the guardian can cancel a proposal that would remove the guardian</h3>
+<div class="finding"><p>Proposal 619 won its vote 1,908,209 vs 1,092,085 and would have ended the guardian's cancel power; the 5-of-9 Community Multisig cancelled it on 31 Oct 2026, before its 2 Nov Timelock ETA. Four cancellations in 24 days (612, 613, 618, 619). Self-amendment is guarded by the very power it would remove.</p>
+<p><strong>Remediation:</strong> hard sunset the guardian; add an on-chain removal path the guardian cannot cancel; publish cancellation criteria as an enforceable rule.</p></div>
+
+<h3><span class="sev high">HIGH</span> F3 — Arbitrum: 9-of-12 Security Council can execute any upgrade with zero delay</h3>
+<div class="finding"><p>The Constitution grants Emergency Actions (9-of-12) "with no delay" for "any software upgrade". Nine members can also remove a Council member without a vote. The DAO's only remedy is a Constitutional AIP taking ≥42 days; the only required check is a transparency report <em>after</em> the fact.</p>
+<p><strong>Remediation:</strong> minimum delay even on emergency actions; Council member removal via DAO vote; deadline for the transparency report.</p></div>
+
+<h3><span class="sev high">HIGH</span> F4 — Aave: the Level 2 amendment bar is not published</h3>
+<div class="finding"><p>The docs state only a "higher quorum and vote differential" for Level 2, with no numbers; the on-chain proposal-creation threshold is likewise unstated. The 2022 precedent was a 3,200,000 AAVE quorum ($313,184,000.00). The cost to rewrite Aave's governance is therefore unverifiable from its own documentation.</p>
+<p><strong>Remediation:</strong> publish the current Level 2 voting config in the docs and governance portal.</p></div>
+
+<h3><span class="sev med">MEDIUM</span> M1 — Aave: the Snapshot gate is controlled off-chain</h3>
+<div class="finding"><p>The Snapshot space is administered by the Finance Committee SAFE (2-of-3) with the controller held by Aave Labs as contingency. The author list and threshold can change without an on-chain vote.</p>
+<p><strong>Remediation:</strong> move Snapshot administration under a timelocked governance vote, with a mandatory notice period.</p></div>
+
+<h3><span class="sev med">MEDIUM</span> M2 — Compound: the emergency pause cost borrowers ~$192,000</h3>
+<div class="finding"><p>On 29 Oct 2026 the guardian paused supply on all six Ethereum Comets for 15–16.5 hours. Repayments count as supply on Comet, so borrowers could not repay while liquidations stayed open: 6 accounts absorbed, ~$192,000 of debt.</p>
+<p><strong>Remediation:</strong> never block repayments with a supply pause; cap pause duration with automatic expiry; publish a post-pause impact report.</p></div>
+
+<h3><span class="sev med">MEDIUM</span> M3 — Arbitrum: the dynamic quorum scales with delegated supply</h3>
+<div class="finding"><p>Core quorum is 50% of delegated tokens, clamped to [150M, 450M] ARB. Delegating more tokens to yourself raises the bar; the floor binds below 300M delegated, the cap above 900M. Only ~3.2–3.6% of supply is delegated, so Core quorum is ~1.6–1.8% of total supply. Abstentions count toward quorum.</p>
+<p><strong>Remediation:</strong> publish a live delegated-supply and quorum feed; consider excluding abstentions from the quorum numerator.</p></div>
+
+<h3><span class="sev med">MEDIUM</span> M4 — Aave: steward per-update bounds compound (128× in a week)</h3>
+<div class="finding"><p>GHO Stewards allow caps +100% per update (1-day timelock) and rates ±500 bps per update; bounds are per-update, not cumulative, so at one completed update per day, +100% repeated for 7 days is a 128× drift (2^7). The Freezing Steward can freeze immediately but never unfreeze.</p>
+<p><strong>Remediation:</strong> cumulative caps over a rolling window; make unfreeze a delayed steward action.</p></div>
+
+<h3><span class="sev med">MEDIUM</span> M5 — Compound: the proposer whitelist makes the proposer set a governance-controlled parameter</h3>
+<div class="finding"><p>The Oct 2025 upgrade added a proposer whitelist (guardian can add proposers) and guardian-expiry handling. Certora finding I-01: the guardian can add one proposer more than intended. After expiry (28 Feb 2030) only guardian-resubmission proposals are allowed.</p>
+<p><strong>Remediation:</strong> cap the whitelist on-chain; require a governance vote to add proposers beyond the cap.</p></div>
+
+<h3><span class="sev low">LOW</span> L1 — Aave: on-chain proposal-creation threshold unstated</h3>
+<div class="finding"><p>Not stated in the docs ("sufficient proposal power" only). Read it from the Governance contract and publish it.</p></div>
+
+<h3><span class="sev low">LOW</span> L2 — Arbitrum: L1 Security Council retains CANCELLER_ROLE on the L1 Timelock</h3>
+<div class="finding"><p>Secondary source-code audit claim (claude.ai artifact, Apr 2026), needs re-verification against the pinned repo. If confirmed, document it in the Constitution.</p></div>
+
+<h3><span class="sev low">LOW</span> L3 — Compound: no vote differential</h3>
+<div class="finding"><p>400,001 For vs 399,999 Against passes. Proposal 289 passed 682,191 vs 633,636 (51.9%) in Jul 2024. Add a minimum winning margin for treasury and governance-parameter proposals.</p></div>
+
+<h3><span class="sev info">INFO</span> I1 — Live CompoundGovernor address resolved: <code>0x309a862bbc1a00e45506cb8a802d1ff10004c8c0</code></h3>
+<div class="finding"><p>Read live on 1 Dec 2026 via <code>admin()</code> on the Timelock from two independent public RPC endpoints. Further live reads failed (RPC rate limiting) and are cited from a dated secondary on-chain read instead.</p></div>
+
+<h3><span class="sev info">INFO</span> I2 — Aave V4 Security Council mandate undocumented</h3>
+<div class="finding"><p>The docs list the V4 Security Council with no mandate text, and GranularGuardian / EmergencyRegistry without a powers table. Excluded from the simulations rather than inferred.</p></div>
+
+<h3><span class="sev info">INFO</span> I3 — Arbitrum L1 Voting Recovery System proposed, not enacted</h3>
+<div class="finding"><p>Proposed Oct 2026 as a last-resort L1 path if L2 governance and the Security Council fail simultaneously. Status unverified; not simulated.</p></div>
+
+<h2>Reproduction</h2>
+<p>Python 3.12, standard library only, no network access. From the repository root:</p>
+<pre><code>bash scripts/run_all.sh          # simulations -&gt; log -&gt; manifests -&gt; verify -&gt; mutation tests
+bash scripts/clean_reproduce.sh  # fresh temp copy, byte-identical re-run, .git-present manifest check
+sh scripts/verify_digests.sh     # verify both SHA-256 manifests
+python3 scripts/mutation_tests.py  # broken implementations must fail (5/5 detected)</code></pre>
+<p>Full evidence: <code>reports/findings.md</code>, <code>reports/claim-index.md</code>,
+<code>CITATIONS.md</code>, <code>outputs/simulation.log</code>, <code>outputs/cost_table.txt</code>,
+<code>SHA256SUMS</code>.</p>
+
+<footer>
+Three-protocol governance attack-surface evidence pack. Pinned prices: AAVE $97.87, COMP $18.47,
+ARB $0.117882 (CoinGecko, 1 Dec 2026 17:26 UTC). Simulation bounds: slippage, voter identity,
+off-chain coordination, and private multisig arrangements are excluded; see README.md.
+</footer>
+</body>
+</html>

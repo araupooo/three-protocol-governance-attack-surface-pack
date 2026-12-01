@@ -1,0 +1,57 @@
+GOVERNANCE ATTACK-SURFACE COST TABLE
+====================================
+Spot prices pinned: CoinGecko /simple/price (aave, compound-governance-token, arbitrum)
+Price date: 2026-12-01T17:26:00Z (AAVE $97.87, COMP $18.47, ARB $0.117882)
+Cost model: tokens x pinned spot price. NO slippage, NO borrow
+cost, NO market impact, NO gas, NO bribes. All figures are LOWER
+BOUNDS on acquisition cost, not quotes.
+
+--- (a) Censorship / gatekeeping: tokens to be heard ---
+Aave     author a Snapshot vote:      80,000 AAVE  = $7,829,600.00
+Aave     reach Snapshot threshold:   320,000 AAVE  = $31,318,400.00
+Compound propose on-chain:            25,000 COMP  = $461,750.00
+Compound autonomous proposal lock:       100 COMP  = $1,847.00
+Arbitrum temperature check:           500,000 ARB  = $58,941.00
+Arbitrum submit on-chain:           1,000,000 ARB  = $117,882.00
+
+--- (b) Quorum manipulation: votes to pass ---
+Aave     Level 1 quorum (320,000 AAVE, 2.0% of supply): $31,318,400.00
+Aave     + 80,000 vote differential:                      $7,829,600.00
+Compound quorum (400,000 COMP, 4.0% of supply):          $7,388,000.00
+Compound dCOMP voting power (1,820,545 votes, 4.55x quorum): $33,625,466.15
+  (spot-price equivalent of votes, not verified holdings;
+   the dCOMP wrapper holds 1,820,531 COMP)
+Arbitrum Core quorum at 320M delegated (160M ARB):     $18,861,120.00
+Arbitrum Core quorum at 360M delegated (180M ARB):     $21,218,760.00
+Arbitrum Core quorum floor (150M ARB):                  $17,682,300.00
+  (theoretical floor only: it binds below 300M delegated and is
+   NOT the estimated current cost; at the estimated 320-360M
+   delegated supply the Core quorum is $18,861,120.00-$21,218,760.00)
+
+--- (c) Emergency-power abuse: token cost ---
+Aave     4-of-7 Protocol Guardian / 5-of-9 Governance Guardian: $0.00
+Compound 5-of-9 Community Multisig:                             $0.00
+Arbitrum 9-of-12 Security Council:                              $0.00
+All emergency abuse is multisig collusion only -- zero tokens.
+Demonstrated cost of the 29 Oct 2026 Compound pause: 6 accounts
+absorbed, ~$192,000 of debt, in a 15-16.5 hour window.
+
+--- (d) Amendment activation: cost to change the rules ---
+Aave     Level 2, 2022 precedent (3,200,000 AAVE quorum): $313,184,000.00
+Aave     current Level 2 quorum: UNVERIFIED (not in docs)
+Compound any rule change (400,000 COMP quorum):         $7,388,000.00
+Compound but the guardian can cancel it (proposal 619).
+Arbitrum Constitutional AIP floor (150M ARB):           $17,682,300.00
+  (theoretical floor; at estimated delegated supply the current
+   Core quorum is 160-180M ARB, $18,861,120.00-$21,218,760.00)
+Arbitrum alternative: capture 9-of-12 Council signers:          $0.00
+
+--- Minimum attack-path times ---
+Aave     L1 proposal: 5 days (1 delay + 3 vote + 1 timelock)
+Aave     L2 proposal: 18 days (1 + 10 + 7)
+Compound proposal:     7 days (2 review + 3 vote + 2 timelock)
+Arbitrum constitutional: >=42 days (7+7+3+14+8+3, excl. L1 challenge period)
+Arbitrum non-constitutional: >=27 days (7+3+14+3)
+Arbitrum Security Council emergency action: 0 days (no delay)
+
+Cross-check: every figure in this table matches the simulation results.
